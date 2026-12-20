@@ -35,6 +35,7 @@ from bosshunter import __version__
 from bosshunter.ai.credentials import AIRequestError, get_ai_api_key, list_ai_models
 from bosshunter.ai.scorer import sanitize_score_trace
 from bosshunter.cities import CityRefreshError, get_city_map, load_city_snapshot, refresh_city_cache
+from bosshunter.portable_launcher import instance_id as workbench_instance_id
 from bosshunter.config import (
 	AI_SERVICE_PRESETS,
 	load_config,
@@ -1102,7 +1103,9 @@ task_runner._executors.update({
 
 @app.route("/api/health")
 def health():
-	return _json_response({"status": "ok", "version": __version__})
+	# instance identifies the runtime directory so portable launchers never
+	# mistake another workbench for their own package instance.
+	return _json_response({"status": "ok", "version": __version__, "instance": workbench_instance_id(BASE_DIR)})
 
 
 # ─── Dashboard APIs ──────────────────────────────────────
